@@ -936,7 +936,7 @@ static void task50_after_link_battle_save(u8 taskId)
             if (WriteSaveBlock1Sector())
             {
                 ClearContinueGameWarpStatus2();
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                 svc_FinishSave();
 #endif
                 data[0] = 3;

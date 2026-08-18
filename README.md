@@ -10,6 +10,8 @@ It builds the following ROM images:
 * [**pokeleafgreen_rev1.gba**](https://datomatic.no-intro.org/index.php?page=show_record&s=23&n=1668) `sha1: 7862c67bdecbe21d1d69ce082ce34327e1c6ed5e`
 * [**pokefirered_switch.gba**](https://datomatic.no-intro.org/index.php?page=show_record&s=23&n=x550) `sha1: baa452d0b24629dd7782cfc07a8984085dde1311`
 * [**pokeleafgreen_switch.gba**](https://datomatic.no-intro.org/index.php?page=show_record&s=23&n=x551) `sha1: 62b9fc77549dbc67032eb6cbd0ea6ad3b825690f`
+* **pokefirered_sgb.gba** — unofficial GBA cart build (`GAME_REVISION=101`): rev1 hardware I/O plus selected rev10 fixes. See `rev101.md`.
+* **pokeleafgreen_sgb.gba** — same unofficial revision 101 build for LeafGreen (`make leafgreen_sgb`).
 
 To set up the repository, see [INSTALL.md](INSTALL.md).
 

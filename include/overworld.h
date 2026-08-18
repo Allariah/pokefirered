@@ -180,7 +180,7 @@ void UpdateEscapeWarp(s16 x, s16 y);
 bool8 SetDiveWarpEmerge(u16 x, u16 y);
 bool8 SetDiveWarpDive(u16 x, u16 y);
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 void ClearFieldCallback(void);
 #endif
 

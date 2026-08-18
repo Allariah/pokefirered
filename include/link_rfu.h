@@ -326,7 +326,7 @@ void ClearRecvCommands(void);
 void PkmnStrToASCII(u8 *dest, const u8 *src);
 void ASCIIToPkmnStr(u8 *dest, const u8 *src);
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 u16 RfuGetErrorInfo(void);
 void LinkRfu_ForceChangeSpParent(void);
 void DestroyTask_RfuReconnectWithParent(void);

@@ -25,11 +25,11 @@ static void VCountIntr(void);
 static void SerialIntr(void);
 static void IntrDummy(void);
 
-#if REVISION >= 0xA && !MODERN
+#if IS_SWITCH_ROM && !MODERN
 const char OtherBuildDateTime[] = "2025 12 19 16:01";
 #endif
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 // OtherBuildDateTime is probably in some other file?
 __attribute__((aligned(4)))
 #endif
@@ -46,6 +46,8 @@ const char BuildDateTime[] = "2004 04 26 11:20";
 const char BuildDateTime[] = "2004 07 20 09:30";
 #elif REVISION == 0xA
 const char BuildDateTime[] = "2025 12 19 15:38 22afedd9";
+#elif REVISION == 101
+const char BuildDateTime[] = "2026 08 18 rev101-sgb";
 #endif //REVISION
 #endif //MODERN
 
@@ -99,7 +101,7 @@ void EnableVCountIntrAtLine150(void);
 
 void AgbMain()
 {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     svc_stubbed();
 #endif
 #if MODERN
@@ -134,7 +136,7 @@ void AgbMain()
     RegisterRamReset(RESET_ALL);
 #endif //MODERN
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     *(vu16 *)BG_PLTT = RGB_BLACK;
 #else
     *(vu16 *)BG_PLTT = RGB_WHITE;
@@ -160,7 +162,7 @@ void AgbMain()
     SetNotInSaveFailedScreen();
 
     // Revision 10 has no calls into libisagbprn except this one.
-#if !defined(NDEBUG) || REVISION >= 0xA
+#if !defined(NDEBUG) || IS_SWITCH_ROM
 #if (LOG_HANDLER == LOG_HANDLER_MGBA_PRINT)
     (void) MgbaOpen();
 #elif (LOG_HANDLER == LOG_HANDLER_AGB_PRINT)
@@ -184,7 +186,7 @@ void AgbMain()
          && (gMain.heldKeysRaw & B_START_SELECT) == B_START_SELECT)
         {
             rfu_REQ_stopMode();
-#if REVISION < 0xA
+#if !IS_SWITCH_ROM
             rfu_waitREQComplete();
 #endif
             DoSoftReset();
@@ -233,7 +235,7 @@ static void InitMainCallbacks(void)
     gSaveBlock1Ptr = &gSaveBlock1;
     gSaveBlock2.encryptionKey = 0;
     gQuestLogPlaybackState = QL_PLAYBACK_STATE_STOPPED;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     svc_SetSaveBlock2(&gSaveBlock2);
 #endif
 }
@@ -400,11 +402,11 @@ static void VBlankIntr(void)
 
     gPcmDmaCounter = gSoundInfo.pcmDmaCounter;
 
-#if !defined(NDEBUG) || REVISION >= 0xA
+#if !defined(NDEBUG) || IS_SWITCH_ROM
     sVcountBeforeSound = REG_VCOUNT;
 #endif
     m4aSoundMain();
-#if !defined(NDEBUG) || REVISION >= 0xA
+#if !defined(NDEBUG) || IS_SWITCH_ROM
     sVcountAfterSound = REG_VCOUNT;
 #endif
 
@@ -433,7 +435,7 @@ static void HBlankIntr(void)
 
 static void VCountIntr(void)
 {
-#if !defined(NDEBUG) || REVISION >= 0xA
+#if !defined(NDEBUG) || IS_SWITCH_ROM
     sVcountAtIntr = REG_VCOUNT;
 #endif
     m4aSoundVSync();

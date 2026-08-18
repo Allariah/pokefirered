@@ -3,6 +3,15 @@
 
 #include "global.h"
 
+// Revision 10 is the Switch/Sloop rerelease. Revision 101 is a GBA cart ROM
+// (rev1 I/O + selected rev10 fixes). See rev101.md.
+#define REVISION_SWITCH 10
+#define REVISION_SGB    101
+
+#define IS_SWITCH_ROM (REVISION == REVISION_SWITCH)
+#define IS_SGB_ROM    (REVISION == REVISION_SGB)
+#define HAS_REV10_GBA_FIXES (IS_SWITCH_ROM || IS_SGB_ROM)
+
 // In the Generation 3 games, Asserts were used in various debug builds.
 // Ruby/Sapphire and Emerald do not have these asserts while Fire Red
 // still has them in the ROM. This is because the developers forgot
@@ -10,7 +19,7 @@
 // Ruby's actual debug build does not use the AGBPrint features.
 
 // Revision 10 disabled asserts in some other way, comment out NDEBUG there to bring them back.
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #define NDEBUG
 #endif
 
@@ -18,7 +27,7 @@
 // to the inclusion of asserts in the retail ROM.
 // Revision 10 disabled asserts in some other way, but isagbprint/etc is still present there.
 
-#if !defined(NDEBUG) || REVISION >= 0xA
+#if !defined(NDEBUG) || IS_SWITCH_ROM
 #define PRETTY_PRINT_OFF (0)
 #define PRETTY_PRINT_MINI_PRINTF (1)
 #define PRETTY_PRINT_LIBC (2)

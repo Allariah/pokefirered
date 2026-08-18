@@ -514,7 +514,7 @@ static void SpawnGroupLeaderAndMembers(u32 leaderId, struct RfuGameData * gameDa
     {
     case ACTIVITY_NONE | IN_UNION_ROOM:
     case ACTIVITY_PLYRTALK | IN_UNION_ROOM:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         if ((svc_4b() & SVC4B_EXIT_EARLY) != 0)
         {
             DespawnGroupLeader(leaderId);

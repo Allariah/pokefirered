@@ -77,21 +77,21 @@ struct RfuDebug
 static EWRAM_DATA INIT_PARAM sRfuReqConfig = {};
 static EWRAM_DATA struct RfuDebug sRfuDebug = {};
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
 static u32 sRfuAPIBuffer[RFU_API_BUFF_SIZE_RAM / 4];
 #endif
 static u8 sResendBlock8[CMD_LENGTH * 2];
 static u16 sResendBlock16[CMD_LENGTH];
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 COMMON_DATA u32 sRfuAPIBuffer[RFU_API_BUFF_SIZE_RAM / 4] = {0};
 #endif
 COMMON_DATA struct RfuGameData gHostRfuGameData = {0};
 COMMON_DATA struct RfuManager gRfu = {0};
 COMMON_DATA u8 gHostRfuUsername[PLAYER_NAME_LENGTH + 1] = {0};
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 u16 ReadU16(const void* ptr);
 #else
 static u16 ReadU16(const void *ptr);
@@ -134,7 +134,7 @@ static const INIT_PARAM sRfuReqConfigTemplate = {
     .userName = gHostRfuUsername,
     .fastSearchParent_flag = TRUE,
     .linkRecovery_enable = FALSE,
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     .linkRecovery_period = 720,
     .NI_failCounter_limit = 480
 #else
@@ -338,7 +338,7 @@ static void Task_ParentSearchForChildren(u8 taskId)
     case RFUSTATE_INIT_END:
         break;
     case RFUSTATE_PARENT_CONNECT:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         rfu_LMAN_establishConnection(gRfu.parentChild, 0, 360, (u16 *)sAcceptedSerialNos);
 #else
         rfu_LMAN_establishConnection(gRfu.parentChild, 0, 240, (u16 *)sAcceptedSerialNos);
@@ -429,7 +429,7 @@ static void Task_ChildSearchForParent(u8 taskId)
     case RFUSTATE_INIT_END:
         break;
     case RFUSTATE_CHILD_CONNECT:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         rfu_LMAN_establishConnection(gRfu.parentChild, 0, 360, (u16 *)sAcceptedSerialNos);
 #else
         rfu_LMAN_establishConnection(gRfu.parentChild, 0, 240, (u16 *)sAcceptedSerialNos);
@@ -520,7 +520,7 @@ static void Task_UnionRoomListen(u8 taskId)
     case RFUSTATE_INIT_END:
         break;
     case RFUSTATE_UR_CONNECT:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         rfu_LMAN_establishConnection(MODE_P_C_SWITCH, 0, 360, (u16 *)sAcceptedSerialNos);
 #else
         rfu_LMAN_establishConnection(MODE_P_C_SWITCH, 0, 240, (u16 *)sAcceptedSerialNos);
@@ -565,7 +565,7 @@ static void Task_UnionRoomListen(u8 taskId)
 
 void LinkRfu_CreateConnectionAsParent(void)
 {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     rfu_LMAN_establishConnection(MODE_PARENT, 0, 360, (u16 *)sAcceptedSerialNos);
 #else
     rfu_LMAN_establishConnection(MODE_PARENT, 0, 240, (u16 *)sAcceptedSerialNos);
@@ -577,7 +577,7 @@ void LinkRfu_StopManagerBeforeEnteringChat(void)
     rfu_LMAN_stopManager(FALSE);
 }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 void LinkRfu_ForceChangeSpParent(void)
 {
     if (gRfu.parentId != 0) return;
@@ -621,7 +621,7 @@ void LinkRfu_Shutdown(void)
         return;
 
     rfu_LMAN_powerDownRFU();
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     svc_44();
 #endif
     if (gRfu.parentChild == MODE_PARENT)
@@ -677,7 +677,7 @@ static bool8 CanTryReconnectParent(void)
 
 static bool32 TryReconnectParent(void)
 {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     if (gRfu.state == RFUSTATE_CHILD_CONNECT_END && !rfu_LMAN_CHILD_connectParent(gRfuLinkStatus->partner[gRfu.reconnectParentId].id, 360))
 #else
     if (gRfu.state == RFUSTATE_CHILD_CONNECT_END && !rfu_LMAN_CHILD_connectParent(gRfuLinkStatus->partner[gRfu.reconnectParentId].id, 240))
@@ -875,7 +875,7 @@ static bool32 RfuMain2_Parent(void)
                 {
                     if (gRfu.childRecvBuffer[i][1])
                     {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                         u8* childRecvBuffer = gRfu.childRecvBuffer[i];
                         u8 newChildRecvId = childRecvBuffer[0] / 32;
                         u8* oldChildRecvId = &gRfu.childRecvIds[i];
@@ -889,7 +889,7 @@ static bool32 RfuMain2_Parent(void)
                         }
                         else
                         {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                             gRfu.childRecvIds[i] = newChildRecvId;
 #else
                             gRfu.childRecvIds[i] = gRfu.childRecvBuffer[i][0] / 32;
@@ -1449,7 +1449,7 @@ static void TryDisconnectRfu(void)
     {
         rfu_LMAN_requestChangeAgbClockMaster();
         gRfu.disconnectMode = RFU_DISCONNECT_NORMAL;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         svc_44();
 #endif
     }
@@ -1462,7 +1462,7 @@ void LinkRfu_FatalError(void)
     rfu_LMAN_requestChangeAgbClockMaster();
     gRfu.disconnectMode = RFU_DISCONNECT_ERROR;
     gRfu.disconnectSlots = gRfuLinkStatus->connSlotFlag | gRfuLinkStatus->linkLossSlotFlag;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     svc_44();
 #endif
 }
@@ -1616,7 +1616,7 @@ u8 Rfu_SetLinkRecovery(bool32 enable)
 {
     if (!enable)
         return rfu_LMAN_setLinkRecovery(FALSE, 0);
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     rfu_LMAN_setLinkRecovery(TRUE, 720);
 #else
     rfu_LMAN_setLinkRecovery(TRUE, 600);
@@ -1659,7 +1659,7 @@ static bool8 CheckForLeavingGroupMembers(void)
     bool8 memberLeft = FALSE;
     for (i = 0; i < RFU_CHILD_MAX; i++)
     {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
         if (gRfu.partnerSendStatuses[i] < RFU_STATUS_JOIN_GROUP_OK
          || gRfu.partnerSendStatuses[i] > RFU_STATUS_JOIN_GROUP_NO)
@@ -1672,7 +1672,7 @@ static bool8 CheckForLeavingGroupMembers(void)
                 {
                     gRfu.partnerSendStatuses[i] = RFU_STATUS_LEAVE_GROUP;
                     gRfu.partnerRecvStatuses[i] = RFU_STATUS_CHILD_LEAVE_READY;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                     rfu_clearSlot(TYPE_NI_SEND | TYPE_NI_RECV, i);
 #else
                     rfu_clearSlot(TYPE_NI_RECV, i);
@@ -1704,7 +1704,7 @@ bool32 RfuTryDisconnectLeavingChildren(void)
             childrenLeaving |= (1 << i);
             gRfu.partnerRecvStatuses[i] = RFU_STATUS_OK;
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         if (((gRfuLinkStatus->connSlotFlag >> i) & 1) == 0)
         {
             gRfu.partnerRecvStatuses[i] = RFU_STATUS_OK;
@@ -1751,7 +1751,7 @@ void SendLeaveGroupNotice(void)
 {
     gRfu.sendStatus = RFU_STATUS_LEAVE_GROUP_NOTICE;
     rfu_clearSlot(TYPE_NI_SEND, gRfu.childSlot);
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     gRfuLinkStatus->remainLLFrameSizeChild[gRfu.childSlot] = 16;
 #endif
     rfu_NI_setSendData(1 << gRfu.childSlot, 8, &gRfu.sendStatus, 1);
@@ -1878,7 +1878,7 @@ static void Task_PlayerExchange(u8 taskId)
         DestroyTask(taskId);
         gReceivedRemoteLinkPlayers = TRUE;
         gRfu.playerExchangeActive = FALSE;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         rfu_LMAN_setLinkRecovery(1, 720);
 #else
         rfu_LMAN_setLinkRecovery(1, 600);
@@ -2110,7 +2110,7 @@ bool32 RfuMain1(void)
 {
     bool32 retval = FALSE;
     gRfu.parentId = 0;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     if ((svc_4b() & SVC4B_RESEED_RNG) != 0)
     {
         SeedRng(ReadU16( & GetHostRfuGameData()->compatibility.playerTrainerId ));
@@ -2609,7 +2609,7 @@ u8 RfuGetStatus(void)
     return gRfu.status;
 }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 u16 RfuGetErrorInfo(void)
 {
     return gRfu.errorInfo;
@@ -2733,7 +2733,7 @@ void InitializeRfuLinkManager_EnterUnionRoom(void)
     rfu_LMAN_initializeManager(LinkManagerCB_UnionRoom, NULL);
     sRfuReqConfig = sRfuReqConfigTemplate;
     sRfuReqConfig.linkRecovery_enable = 0;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     sRfuReqConfig.linkRecovery_period = 720;
 #else
     sRfuReqConfig.linkRecovery_period = 600;
@@ -2741,7 +2741,7 @@ void InitializeRfuLinkManager_EnterUnionRoom(void)
     gRfu.searchTaskId = CreateTask(Task_UnionRoomListen, 1);
 }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 // (what used to be) ReadAsU16 from union_room.c is used instead.
 #else
 static u16 ReadU16(const void *ptr)
@@ -2889,7 +2889,7 @@ static void Task_RfuReconnectWithParent(u8 taskId)
         tTime++;
     }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     if (tTime > 360)
 #else
     if (tTime > 240)
@@ -2915,7 +2915,7 @@ void CreateTask_RfuReconnectWithParent(const u8 *name, u16 trainerId)
     data[8] = trainerId;
 }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 void DestroyTask_RfuReconnectWithParent(void)
 {
     DestroyTask(FindTaskIdByFunc(Task_RfuReconnectWithParent));
@@ -2966,7 +2966,7 @@ static void Task_TryConnectToUnionRoomParent(u8 taskId)
     if (gRfu.status == RFU_STATUS_NEW_CHILD_DETECTED)
         DestroyTask(taskId);
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     if (++gTasks[taskId].data[0] > 480)
 #else
     if (++gTasks[taskId].data[0] > 300)
@@ -2988,7 +2988,7 @@ static void Task_TryConnectToUnionRoomParent(u8 taskId)
             // Parent found, try to connect
             if (!IsPartnerActivityIncompatible(gTasks[taskId].data[1], (struct RfuGameData *)&gRfuLinkStatus->partner[id].gname))
             {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                 if (gRfuLinkStatus->partner[id].slot != 0xFF && !rfu_LMAN_CHILD_connectParent(gRfuLinkStatus->partner[id].id, 150))
 #else
                 if (gRfuLinkStatus->partner[id].slot != 0xFF && !rfu_LMAN_CHILD_connectParent(gRfuLinkStatus->partner[id].id, 90))
@@ -3017,7 +3017,7 @@ void TryConnectToUnionRoomParent(const u8 *name, struct RfuGameData *parent, u8 
     gRfu.status = RFU_STATUS_OK;
     StringCopy(gRfu.parent.uname, name);
     memcpy(gRfu.parent.gname, parent, RFU_GAME_NAME_LENGTH);
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     rfu_LMAN_forceChangeSP(TRUE);
 #else
     rfu_LMAN_forceChangeSP();
@@ -3136,7 +3136,7 @@ u32 GetRfuRecvQueueLength(void)
     return gRfu.recvQueue.count;
 }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 static inline void RfuReloadCommon(void) {
     m4aMPlayStop(&gMPlayInfo_SE1);
     m4aMPlayStop(&gMPlayInfo_SE2);

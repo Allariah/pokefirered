@@ -1740,7 +1740,7 @@ bool8 ScrCmd_givemon(struct ScriptContext * ctx)
     u32 unkParam2;
     u8 unkParam3;
     species = VarGet(ScriptReadHalfword(ctx));
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     // If the player party count is zero, this "must" be giving the starter.
     // Notify the emulator of what starter was picked, for telemetry purposes.
     if (gSaveBlock1Ptr->playerPartyCount == 0)

@@ -2609,7 +2609,7 @@ static void CB2_SaveAndEndTrade(void)
             MysteryGift_TryIncrementStat(CARD_STAT_NUM_TRADES, gLinkPlayers[GetMultiplayerId() ^ 1].trainerId);
         SetContinueGameWarpStatusToDynamicWarp();
         LinkFullSave_Init();
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         // No need to wait for a save when the emulator does it fast and synchronously
         gMain.state = 52;
 #else
@@ -2617,7 +2617,7 @@ static void CB2_SaveAndEndTrade(void)
 #endif
         sTradeAnim->timer = 0;
         break;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
     case 51:
         if (++sTradeAnim->timer == 5)
@@ -2630,7 +2630,7 @@ static void CB2_SaveAndEndTrade(void)
             ClearContinueGameWarpStatus2();
             gMain.state = 4;
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         // Save delay is gone, just write the next sector if save isn't finished
 #else
         else
@@ -2667,7 +2667,7 @@ static void CB2_SaveAndEndTrade(void)
             sTradeAnim->timer--;
         }
         break;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     case 42:
         if (IsLinkTaskFinished())
         {

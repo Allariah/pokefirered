@@ -923,7 +923,7 @@ static bool8 SetUpCopyrightScreen(void)
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
         SetGpuReg(REG_OFFSET_BLDY, 0);
 // "Fade from white" instead is just pure black in Revision 10.
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         ((vu16*)PLTT)[0] = RGB_BLACK;
 #else
         ((vu16*)PLTT)[0] = RGB_WHITE;
@@ -940,7 +940,7 @@ static bool8 SetUpCopyrightScreen(void)
         ResetTasks();
         ResetSpriteData();
         FreeAllSpritePalettes();
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
 #else
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_WHITEALPHA);

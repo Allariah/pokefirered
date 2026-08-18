@@ -567,12 +567,12 @@ s8 Menu_ProcessInputNoWrapClearOnChoose(void)
 
 void DestroyYesNoMenu(void)
 {
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
     if (sYesNoWindowId == 0xFF) return;
 #endif
     ClearStdWindowAndFrameToTransparent(sYesNoWindowId, TRUE);
     RemoveWindow(sYesNoWindowId);
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
     sYesNoWindowId = 0xFF;
 #endif
 }

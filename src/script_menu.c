@@ -338,7 +338,7 @@ static const struct MenuAction sMultichoiceList_TradeCenter_Colosseum[] = {
 };
 
 static const struct MenuAction sMultichoiceList_Link_Wireless[] = {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     // The default is wireless here as it's always emulated by Sloop
     { gText_Wireless },
     { gText_GameLinkCable },

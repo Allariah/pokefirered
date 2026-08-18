@@ -179,7 +179,7 @@ void CB2_UnionRoomBattle(void)
     case 50:
         if (!UpdatePaletteFade())
         {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
             SetLinkStandbyCallback();
 #endif
@@ -189,7 +189,7 @@ void CB2_UnionRoomBattle(void)
     case 51:
         if (IsLinkTaskFinished())
         {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             SetLinkStandbyCallback();
             gMain.state++;
 #else
@@ -197,7 +197,7 @@ void CB2_UnionRoomBattle(void)
 #endif
         }
         break;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     case 52:
         if (IsLinkTaskFinished())
         {

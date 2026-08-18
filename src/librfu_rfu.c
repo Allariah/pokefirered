@@ -382,7 +382,7 @@ void rfu_REQ_stopMode(void)
             REG_SIOCNT = SIO_MULTI_MODE;
             rfu_STC_REQ_callback(ID_STOP_MODE_REQ, 0);
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         svc_44();
 #endif
     }
@@ -465,7 +465,7 @@ void rfu_REQ_configGameData(u8 mbootFlag, u16 serialNo, const u8 *gname, const u
         packet[14] = 0;
     STWI_set_Callback_M(rfu_CB_configGameData);
     STWI_send_GameConfigREQ(packet, uname);
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     svc_47();
 #endif
 }
@@ -526,7 +526,7 @@ void rfu_REQ_startSearchChild(void)
     }
     STWI_set_Callback_M(rfu_CB_startSearchChild);
     STWI_send_SC_StartREQ();
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     svc_42();
 #endif
 }
@@ -640,7 +640,7 @@ static void rfu_STC_readChildList(void)
                 gRfuStatic->cidBak[bm_slot_id] = gRfuLinkStatus->partner[bm_slot_id].id;
             }
         #else
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             gRfuStatic->lsFixedCount[bm_slot_id] = 0x3C;
 #else
             gRfuStatic->lsFixedCount[bm_slot_id] = 0xF0;
@@ -663,7 +663,7 @@ void rfu_REQ_startSearchParent(void)
 {
     STWI_set_Callback_M(rfu_CB_startSearchParent);
     STWI_send_SP_StartREQ();
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     svc_45_rfu_link_status();
 #endif
 }
@@ -720,7 +720,7 @@ static void rfu_STC_readParentCandidateList(void)
         }
         if (my_check_sum == check_sum)
         {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             target = &gRfuLinkStatus->partner[gRfuLinkStatus->findParentCount];
             packet_p -= 28;
 #else
@@ -745,7 +745,7 @@ static void rfu_STC_readParentCandidateList(void)
             ++gRfuLinkStatus->findParentCount;
         }
     }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     svc_45_rfu_link_status();
 #endif
 }
@@ -763,7 +763,7 @@ void rfu_REQ_startConnectParent(u16 pid)
         gRfuStatic->tryPid = pid;
         STWI_set_Callback_M(rfu_STC_REQ_callback);
         STWI_send_CP_StartREQ(pid);
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         svc_43(pid);
 #endif
     }
@@ -784,7 +784,7 @@ static void rfu_CB_pollConnectParent(u8 reqCommand, u16 reqResult)
     u16 id;
     u8 slot;
     u8 bm_slot_flag, i;
-#if REVISION >= 0xA || defined(UBFIX)
+#if HAS_REV10_GBA_FIXES || defined(UBFIX)
     struct RfuTgtData *target_p = NULL;
 #else
     struct RfuTgtData *target_p;
@@ -1424,7 +1424,7 @@ static u16 rfu_STC_setSendData_org(u8 ni_or_uni, u8 bmSendSlot, u8 subFrameSize,
 {
     u8 bm_slot_id, sendSlotFlag;
     u8 frameSize;
-#if REVISION >= 0xA || defined(UBFIX)
+#if HAS_REV10_GBA_FIXES || defined(UBFIX)
     u8 *llFrameSize_p = NULL;
 #else
     u8 *llFrameSize_p;

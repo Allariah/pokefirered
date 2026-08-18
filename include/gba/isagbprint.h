@@ -9,7 +9,7 @@
 #define MGBA_LOG_INFO   (3)
 #define MGBA_LOG_DEBUG  (4)
 
-#if defined(NDEBUG) && !(REVISION >= 0xA)
+#if defined(NDEBUG) && !IS_SWITCH_ROM
 #define DebugPrintf(pBuf, ...)
 #define DebugPrintfLevel(level, pBuf, ...)
 #define MgbaOpen()

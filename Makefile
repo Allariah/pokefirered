@@ -129,7 +129,7 @@ MAKEFLAGS += --no-print-directory
 # Delete files that weren't built properly
 .DELETE_ON_ERROR:
 
-ALL_BUILDS := firered firered_rev1 firered_rev10 leafgreen leafgreen_rev1 leafgreen_rev10
+ALL_BUILDS := firered firered_rev1 firered_rev10 firered_sgb leafgreen leafgreen_rev1 leafgreen_rev10 leafgreen_sgb
 ALL_BUILDS += $(ALL_BUILDS:%=%_modern)
 
 RULES_NO_SCAN += clean clean-assets tidy generated clean-generated
@@ -225,9 +225,11 @@ tidy:
 firered:                ; @$(MAKE) GAME_VERSION=FIRERED
 firered_rev1:           ; @$(MAKE) GAME_VERSION=FIRERED GAME_REVISION=1
 firered_switch:          ; @$(MAKE) GAME_VERSION=FIRERED GAME_REVISION=10
+firered_sgb:             ; @$(MAKE) GAME_VERSION=FIRERED GAME_REVISION=101
 leafgreen:              ; @$(MAKE) GAME_VERSION=LEAFGREEN
 leafgreen_rev1:         ; @$(MAKE) GAME_VERSION=LEAFGREEN GAME_REVISION=1
 leafgreen_switch:        ; @$(MAKE) GAME_VERSION=LEAFGREEN GAME_REVISION=10
+leafgreen_sgb:           ; @$(MAKE) GAME_VERSION=LEAFGREEN GAME_REVISION=101
 
 compare_firered:        ; @$(MAKE) GAME_VERSION=FIRERED COMPARE=1
 compare_firered_rev1:   ; @$(MAKE) GAME_VERSION=FIRERED GAME_REVISION=1 COMPARE=1

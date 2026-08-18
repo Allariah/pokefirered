@@ -47,6 +47,10 @@ ifeq ($(GAME_REVISION),10)
   BUILD_NAME  := $(BUILD_NAME)_switch
 endif
 
+ifeq ($(GAME_REVISION),101)
+  BUILD_NAME  := $(BUILD_NAME)_sgb
+endif
+
 # Modern GCC
 ifeq ($(MODERN),1)
   BUILD_NAME := $(BUILD_NAME)_modern

@@ -4,7 +4,7 @@
 #include "link.h"
 #include "sloopsvc.h"
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 
 typedef struct _SloopSvc47Params {
     // BUGBUG: gHostRfuGameData certainly didn't change size, ResetHostRfuGameData still zeroes 13 bytes

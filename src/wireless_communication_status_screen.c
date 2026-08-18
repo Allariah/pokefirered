@@ -144,7 +144,7 @@ static const u8 sActivityGroupInfo[][3] = {
     {ACTIVITY_TRADE,                          GROUPTYPE_TRADE,  2},
     {ACTIVITY_WONDER_CARD,                    GROUPTYPE_TOTAL,  2},
     {ACTIVITY_WONDER_NEWS,                    GROUPTYPE_TOTAL,  2},
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
     {ACTIVITY_POKEMON_JUMP,                   GROUPTYPE_TOTAL,   0},
     {ACTIVITY_BERRY_CRUSH,                    GROUPTYPE_TOTAL,   0},
     {ACTIVITY_BERRY_PICK,                     GROUPTYPE_TOTAL,   0},
@@ -156,7 +156,7 @@ static const u8 sActivityGroupInfo[][3] = {
     {ACTIVITY_SEARCH,                         GROUPTYPE_NONE,   0},
     {ACTIVITY_SPIN_TRADE,                     GROUPTYPE_TRADE,  0},
     {ACTIVITY_ITEM_TRADE,                     GROUPTYPE_NONE,   0},
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
     {ACTIVITY_RECORD_CORNER,                  GROUPTYPE_TOTAL,   0},
 #else
     {ACTIVITY_RECORD_CORNER,                  NUM_GROUPTYPES,   0},
@@ -324,7 +324,7 @@ void Task_WirelessCommunicationScreen(u8 taskId)
             PutWindowTilemap(2);
             CopyWindowToVram(2, COPYWIN_FULL);
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         if (JOY_NEW(A_BUTTON) || JOY_NEW(B_BUTTON) || svc_53())
 #else
         if (JOY_NEW(A_BUTTON) || JOY_NEW(B_BUTTON))
@@ -387,7 +387,7 @@ static void WCSS_AddTextPrinterParameterized(u8 windowId, u8 fontId, const u8 * 
 
 static u32 CountPlayersInGroupAndGetActivity(struct RfuPlayer * player, u32 * groupCounts)
 {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     u32 activity = player->rfu.data.activity;
     if (player->groupScheduledAnim == UNION_ROOM_SPAWN_IN)
     {
@@ -486,7 +486,7 @@ static bool32 UpdateCommunicationCounts(u32 * groupCounts, u32 * prevGroupCounts
         }
     }
 
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
     if (HaveCountsChanged(groupCountBuffer, prevGroupCounts))
 #else
     if (!HaveCountsChanged(groupCountBuffer, prevGroupCounts))
@@ -504,17 +504,17 @@ static bool32 UpdateCommunicationCounts(u32 * groupCounts, u32 * prevGroupCounts
         groupCounts[GROUPTYPE_TOTAL] = groupCounts[GROUPTYPE_TRADE]
                                      + groupCounts[GROUPTYPE_BATTLE]
                                      + groupCounts[GROUPTYPE_UNION]
-                                #if defined(BUGFIX) || REVISION >= 0xA
+                                #if defined(BUGFIX) || HAS_REV10_GBA_FIXES
                                      + groupCounts[GROUPTYPE_TOTAL] // Missing count for activities not in above groups
                                 #endif
                                      ;
 
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
         activitiesUpdated = TRUE;
 #endif
     }
 
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
     return activitiesUpdated;
 #else
     return TRUE;

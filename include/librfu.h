@@ -4,7 +4,7 @@
 #include "global.h"
 #include "main.h"
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #define LIBRFU_VERSION 1028
 #else
 #define LIBRFU_VERSION 1024

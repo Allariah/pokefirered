@@ -681,7 +681,7 @@ static bool8 MainState_MoveToOKButton(void)
 
 static bool8 MainState_PressedOKButton(void)
 {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     // If the input text matched against the Switch bad words list, do not use it.
     if (!svc_BadWordCheck(sNamingScreen->textBuffer))
     {

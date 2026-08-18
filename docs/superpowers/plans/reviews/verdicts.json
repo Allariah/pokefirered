@@ -1,0 +1,50 @@
+{
+  "plan": "docs/superpowers/plans/2026-08-18-firered-sgb-rev101.md",
+  "baseline": "docs/superpowers/plans/reviews/plan-v0-pre-review.md",
+  "post_fix_snapshots": [
+    "docs/superpowers/plans/reviews/plan-v1-post-fix.md",
+    "docs/superpowers/plans/reviews/plan-v2-post-fix.md"
+  ],
+  "status": "ACCEPTED_WITH_LOG",
+  "exit_reason": "User requested fix plus one additional blind round. Round 3 still has important findings. No third fixer dispatched.",
+  "fixer_model": "composer-2.5-fast",
+  "fixer_agent_id": "6543c820-7943-45a7-9ec7-b2fbeca9e0ee",
+  "reviewer_model": "cursor-grok-4.6-high-fast",
+  "rounds": [
+    {
+      "file": "docs/superpowers/plans/reviews/round-1.md",
+      "note": "Addressed before round 2; did not recur."
+    },
+    {
+      "file": "docs/superpowers/plans/reviews/round-2.md",
+      "note": "Addressed by Composer before round 3; nproc, inverted rg, recursive extra goals, and LinkTest subset did not recur."
+    },
+    {
+      "file": "docs/superpowers/plans/reviews/round-3.md",
+      "reviewer_agent_id": "b02b02ff-0e74-4c72-b82e-a5540538f8ec",
+      "finding_count": 2,
+      "severity_tally": {
+        "critical": 0,
+        "important": 2,
+        "minor": 0
+      },
+      "mapped_findings": [
+        {
+          "index": 1,
+          "severity": "important",
+          "reason": "KEEP_TEMPS=1 after Step 5's default SGB build does not rebuild sloopsvc.o, so .s/.i never appear and the preferred listing checks fail on a correct ROM. Objdump-on-.o path still works."
+        },
+        {
+          "index": 2,
+          "severity": "important",
+          "reason": "Final leftover-guard grep is *.{c,h} only. data/battle_anim_scripts.s still has .if REVISION >= 0xA; 101 would take Switch explosion duration if Task 2 Step 3 is skipped."
+        }
+      ]
+    }
+  ],
+  "churn": "none — round 3 findings are new (make timestamps / asm glob), not repeats of rounds 1–2",
+  "orchestrator_notes": [
+    "Objdump check on sloopsvc.o after default firered_sgb remains a valid alternative in Task 3 Step 6.",
+    "Remaining plan holes: force-rebuild for KEEP_TEMPS listings (rm/touch the .o) or run KEEP_TEMPS=1 as the first SGB build; extend leftover grep to *.s."
+  ]
+}

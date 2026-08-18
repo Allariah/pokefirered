@@ -48,10 +48,7 @@ bool8 EnterHallOfFame(void)
     {
         IncrementGameStat(GAME_STAT_RECEIVED_RIBBONS);
         FlagSet(FLAG_SYS_RIBBON_GET);
-#if REVISION >= 0xA
-        // The player has entered the Hall of Fame for the first time.
-        // (At least, this is probably what was intended, except giving at least one Champion Ribbon does not imply first Hall of Fame entry)
-        // Give the event tickets, and the flags for obtaining them, if required.
+#if HAS_REV10_GBA_FIXES
         if (!CheckBagHasItem(ITEM_AURORA_TICKET, 1))
         {
              AddBagItem(ITEM_AURORA_TICKET, 1);

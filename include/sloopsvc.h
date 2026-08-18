@@ -1,7 +1,7 @@
 #ifndef GUARD_SLOOPSVC_H
 #define GUARD_SLOOPSVC_H
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 
 #define SVC4B_EXIT_EARLY (1 << 0)
 #define SVC4B_RESEED_RNG (1 << 1)

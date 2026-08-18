@@ -145,7 +145,7 @@ enum {
     LL_STATE_TRY_START_ACTIVITY = 26,
     LL_STATE_MEMBER_DISCONNECTED = 29,
     LL_STATE_CANCEL_WITH_MSG,
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     LL_STATE_CONFIRM_MEMBERS_SLOOP,
     LL_STATE_DISCONNECT_CHILD_SLOOP
 #endif
@@ -210,7 +210,7 @@ EWRAM_DATA u16 gUnionRoomOfferedSpecies = SPECIES_NONE;
 EWRAM_DATA u8 gUnionRoomRequestedMonType = TYPE_NORMAL;
 static EWRAM_DATA struct UnionRoomTrade sUnionRoomTrade = {};
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 COMMON_DATA struct WirelessLink_Leader * sLeader = NULL;
 COMMON_DATA struct WirelessLink_URoom * sURoom = NULL;
 COMMON_DATA struct WirelessLink_Group * sGroup = NULL;
@@ -220,7 +220,7 @@ static struct WirelessLink_Group * sGroup;
 static struct WirelessLink_URoom * sURoom;
 #endif
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 static void Leader_DisconnectOnState(struct WirelessLink_Leader * data, u8 state);
 #endif
 
@@ -242,7 +242,7 @@ static void Task_SendMysteryGift(u8);
 static void Task_CardOrNewsWithFriend(u8);
 static void Task_CardOrNewsOverWireless(u8);
 static void Task_RunUnionRoom(u8);
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 u16 ReadU16(const u8 *);
 #define ReadAsU16(x) ReadU16(x)
 #else
@@ -442,7 +442,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
         CopyBgTilemapBufferToVram(0);
         data->playerCount = 1;
         data->state = LL_STATE_GET_AWAITING_PLAYERS_TEXT;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         svc_4f(0);
 #endif
         break;
@@ -462,7 +462,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
 
         PrintNumPlayersWaitingForMsg(data->nPlayerModeWindowId, sPlayerActivityGroupSize, data->playerCount);
         data->state = LL_STATE_PRINT_AWAITING_PLAYERS;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         Leader_SetStateIfMemberListChanged(data, LL_STATE_ACCEPT_NEW_MEMBER_PROMPT, LL_STATE_MEMBER_LEFT);
 #endif
         break;
@@ -471,7 +471,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
             data->state = LL_STATE_AWAIT_PLAYERS;
         break;
     case LL_STATE_AWAIT_PLAYERS:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
         Leader_SetStateIfMemberListChanged(data, LL_STATE_ACCEPT_NEW_MEMBER_PROMPT, LL_STATE_MEMBER_LEFT);
 #endif
@@ -479,7 +479,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
         {
             if (data->playerCount == 1)
                 data->state = LL_STATE_SHUTDOWN_AND_FAIL;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
             else if (GROUP_MIN2(sPlayerActivityGroupSize) != 0)
                 data->state = LL_STATE_CANCEL_WITH_MSG;
@@ -494,12 +494,12 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
             && JOY_NEW(START_BUTTON))
         {
             data->state = LL_STATE_MEMBERS_OK_PROMPT;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
             LinkRfu_StopManagerAndFinalizeSlots();
 #endif
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         if (data->state == LL_STATE_AWAIT_PLAYERS)
         {
             Leader_SetStateIfMemberListChanged(data, LL_STATE_ACCEPT_NEW_MEMBER_PROMPT, LL_STATE_MEMBER_LEFT);
@@ -518,28 +518,28 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
         if (!RfuTryDisconnectLeavingChildren())
         {
             data->state = LL_STATE_AWAIT_PLAYERS;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
             data->playerCount = LeaderPrunePlayerList(data->playerList);
 #endif
         }
         break;
     case LL_STATE_MEMBER_LEFT:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         id = (GROUP_MAX(sPlayerActivityGroupSize) != 2) ? 1 : 0;
 #else
         id = (GROUP_MAX(sPlayerCurrActivity) == 2) ? 1 : 0;
 #endif
         if (PrintOnTextbox(&data->textState, gTexts_UR_PlayerUnavailable[id]))
         {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
             data->playerCount = LeaderPrunePlayerList(data->playerList);
             RedrawListMenu(data->listTaskId);
 #endif
             data->state = LL_STATE_GET_AWAITING_PLAYERS_TEXT;
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         Leader_DisconnectOnState(data, LL_STATE_MEMBER_LEFT);
 #endif
         break;
@@ -551,7 +551,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
     case LL_STATE_ACCEPT_NEW_MEMBER_PROMPT:
         if (PrintOnTextbox(&data->textState, gStringVar4))
             data->state = LL_STATE_ACCEPT_NEW_MEMBER_PROMPT_HANDLE_INPUT;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         Leader_DisconnectOnState(data, LL_STATE_ACCEPT_NEW_MEMBER_PROMPT);
 #endif
         break;
@@ -577,7 +577,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
             data->state = LL_STATE_WAIT_DISCONNECT_CHILD;
             break;
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         Leader_DisconnectOnState(data, LL_STATE_ACCEPT_NEW_MEMBER_PROMPT_HANDLE_INPUT);
 #endif
         break;
@@ -604,7 +604,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
                         data->state = LL_STATE_ACCEPTED_FINAL_MEMBER;
                     }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
                     LinkRfu_StopManagerAndFinalizeSlots();
 #endif
@@ -619,7 +619,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
             {
                 RequestDisconnectSlotByTrainerNameAndId(data->playerList->players[data->playerCount].rfu.name, ReadAsU16(data->playerList->players[data->playerCount].rfu.data.compatibility.playerTrainerId));
                 data->playerList->players[data->playerCount].groupScheduledAnim = UNION_ROOM_SPAWN_NONE;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                 data->playerCount = LeaderPrunePlayerList(data->playerList);
 #else
                 LeaderPrunePlayerList(data->playerList);
@@ -640,7 +640,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
     case LL_STATE_ACCEPTED_FINAL_MEMBER:
         if (PrintOnTextbox(&data->textState, gStringVar4))
         {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             data->state = LL_STATE_CONFIRM_MEMBERS_SLOOP;
             svc_4f(1);
             data->delayTimerAfterOk = 0;
@@ -648,11 +648,11 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
             data->state = LL_STATE_WAIT_AND_CONFIRM_MEMBERS;
 #endif
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         Leader_DisconnectOnState(data, LL_STATE_ACCEPTED_FINAL_MEMBER);
 #endif
         break;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
     case LL_STATE_WAIT_AND_CONFIRM_MEMBERS:
         if (++data->delayTimerAfterOk > 120)
@@ -662,7 +662,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
     case LL_STATE_MEMBERS_OK_PROMPT:
         if (PrintOnTextbox(&data->textState, gText_UR_AreTheseMembersOK))
             data->state = LL_STATE_MEMBERS_OK_PROMPT_HANDLE_INPUT;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         Leader_DisconnectOnState(data, LL_STATE_MEMBERS_OK_PROMPT);
 #endif
         break;
@@ -670,7 +670,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
         switch (UnionRoomHandleYesNo(&data->textState, FALSE))
         {
         case 0: // YES
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             data->state = LL_STATE_CONFIRM_MEMBERS_SLOOP;
             svc_4f(1);
             data->delayTimerAfterOk = 0;
@@ -680,7 +680,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
             break;
         case 1: // NO
         case MENU_B_PRESSED:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             data->state = LL_STATE_CANCEL_PROMPT;
 #else
             if (GROUP_MIN2(sPlayerActivityGroupSize) != 0)
@@ -690,11 +690,11 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
 #endif
             break;
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         Leader_DisconnectOnState(data, LL_STATE_MEMBERS_OK_PROMPT_HANDLE_INPUT);
 #endif
         break;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     case LL_STATE_CONFIRM_MEMBERS_SLOOP:
         switch (LeaderUpdateGroupMembership(data->playerList))
         {
@@ -743,7 +743,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
     case LL_STATE_CANCEL_PROMPT:
         if (PrintOnTextbox(&data->textState, gText_UR_CancelModeWithTheseMembers))
             data->state = LL_STATE_CANCEL_PROMPT_HANDLE_INPUT;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         Leader_DisconnectOnState(data, LL_STATE_CANCEL_PROMPT);
 #endif
         break;
@@ -751,7 +751,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
         switch (UnionRoomHandleYesNo(&data->textState, FALSE))
         {
         case 0: // YES
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             data->state = LL_STATE_CANCEL_WITH_MSG;
 #else
             data->state = LL_STATE_SHUTDOWN_AND_FAIL;
@@ -759,7 +759,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
             break;
         case 1: // NO
         case MENU_B_PRESSED:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             if (GROUP_MIN2(sPlayerActivityGroupSize) == 0 && data->playerCount == GROUP_MAX(sPlayerActivityGroupSize))
                 data->state = LL_STATE_MEMBERS_OK_PROMPT;
 #else
@@ -772,11 +772,11 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
                 data->state = LL_STATE_GET_AWAITING_PLAYERS_TEXT;
             break;
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         Leader_DisconnectOnState(data, LL_STATE_CANCEL_PROMPT_HANDLE_INPUT);
 #endif
         break;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
     case LL_STATE_CONFIRMED_MEMBERS:
         if (!Leader_SetStateIfMemberListChanged(data, LL_STATE_ACCEPT_NEW_MEMBER_PROMPT, LL_STATE_SHUTDOWN_AND_FAIL))
@@ -786,7 +786,7 @@ static void Task_TryBecomeLinkLeader(u8 taskId)
     case LL_STATE_FINAL_MEMBER_CHECK:
         if (LmanAcceptSlotFlagIsNotZero())
         {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             if (RfuGetStatus() == RFU_STATUS_CONNECTION_ERROR && RfuGetErrorInfo() == LMAN_MSG_LINK_LOSS_DETECTED_AND_DISCONNECTED)
             {
                 RfuSetStatus(RFU_STATUS_OK, 0);
@@ -939,7 +939,7 @@ static void GetGroupLeaderSentAnOKMessage(u8 *dst, u8 caseId)
     }
 }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 static void Leader_DisconnectOnState(struct WirelessLink_Leader * data, u8 state)
 {
     if (data->state != state) return;
@@ -961,21 +961,21 @@ static bool8 Leader_SetStateIfMemberListChanged(struct WirelessLink_Leader * dat
         CopyAndTranslatePlayerName(gStringVar2, data->playerList->players[data->playerCount]);
         Leader_GetAcceptNewMemberPrompt(gStringVar4, sPlayerCurrActivity);
         data->state = joinedState;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         svc_4f(0);
 #endif
         break;
     case UNION_ROOM_SPAWN_OUT:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     case UNION_ROOM_SPAWN_OUT_SOON:
 #endif
         RfuSetStatus(RFU_STATUS_OK, 0);
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         data->playerCount = LeaderPrunePlayerList(data->playerList);
 #endif
         RedrawListMenu(data->listTaskId);
         data->state = droppedState;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         svc_4f(0);
 #endif
         return TRUE;
@@ -1006,7 +1006,7 @@ static void ItemPrintFunc_PossibleGroupMembers(u8 windowId, u32 id, u8 y)
 static u8 LeaderUpdateGroupMembership(struct RfuPlayerList * list)
 {
     struct WirelessLink_Leader * data = sWirelessLinkMain.leader;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     s32 id;
 #else
     u8 ret = UNION_ROOM_SPAWN_NONE;
@@ -1030,7 +1030,7 @@ static u8 LeaderUpdateGroupMembership(struct RfuPlayerList * list)
             {
                 // No new incoming player
                 data->playerList->players[i].groupScheduledAnim = UNION_ROOM_SPAWN_OUT;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
                 ret = UNION_ROOM_SPAWN_OUT;
 #endif
@@ -1041,7 +1041,7 @@ static u8 LeaderUpdateGroupMembership(struct RfuPlayerList * list)
     for (id = 0; id < RFU_CHILD_MAX; id++)
         TryAddIncomingPlayerToList(data->playerList->players, &data->incomingPlayerList->players[id], MAX_RFU_PLAYERS);
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     id = 1;
     {
         struct RfuPlayerList* playerList = data->playerList;
@@ -1137,7 +1137,7 @@ void TryJoinLinkGroup(void)
     gSpecialVar_Result = LINKUP_ONGOING;
 }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 static u8 svc_50_wrapper() {
 	return svc_50() == TRUE;
 }
@@ -1146,7 +1146,7 @@ static u8 svc_50_wrapper() {
 static void Task_TryJoinLinkGroup(u8 taskId)
 {
     s32 id;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     u8 RfuStatus;
     bool8 RfuStatusIsGroup;
     u8 handleYN;
@@ -1248,7 +1248,7 @@ static void Task_TryJoinLinkGroup(u8 taskId)
         GetYouAskedToJoinGroupPleaseWaitMessage(gStringVar4, sPlayerCurrActivity);
         if (PrintOnTextbox(&data->textState, gStringVar4))
         {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
             CopyAndTranslatePlayerName(gStringVar1, data->playerList->players[data->leaderId]);
 #endif
@@ -1278,7 +1278,7 @@ static void Task_TryJoinLinkGroup(u8 taskId)
                 break;
             }
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         else
 #endif
         {
@@ -1294,14 +1294,14 @@ static void Task_TryJoinLinkGroup(u8 taskId)
                 data->state = LG_STATE_DISCONNECTED;
                 break;
             case RFU_STATUS_JOIN_GROUP_OK:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                 CopyAndTranslatePlayerName(gStringVar1, data->playerList->players[data->leaderId]);
 #endif
                 GetGroupLeaderSentAnOKMessage(gStringVar4, sPlayerCurrActivity);
                 if (PrintOnTextbox(&data->textState, gStringVar4))
                 {
                     RfuSetStatus(RFU_STATUS_WAIT_ACK_JOIN_GROUP, 0);
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
                     StringCopy(gStringVar1, sLinkGroupActivityNameTexts[sPlayerCurrActivity]);
                     StringExpandPlaceholders(gStringVar4, gText_UR_AwaitingOtherMembers);
@@ -1311,7 +1311,7 @@ static void Task_TryJoinLinkGroup(u8 taskId)
             case RFU_STATUS_WAIT_ACK_JOIN_GROUP:
                 if (data->delayBeforePrint > 240)
                 {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                     StringCopy(gStringVar1, sLinkGroupActivityNameTexts[sPlayerCurrActivity]);
                     StringExpandPlaceholders(gStringVar4, gText_UR_AwaitingOtherMembers);
 #endif
@@ -1323,7 +1323,7 @@ static void Task_TryJoinLinkGroup(u8 taskId)
                     break;
                 }
                 data->delayBeforePrint++;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             // fallthrough, to not duplicate code
             case RFU_STATUS_CHILD_LEAVE_READY:
             case RFU_STATUS_CHILD_LEAVE:
@@ -1344,7 +1344,7 @@ static void Task_TryJoinLinkGroup(u8 taskId)
             }
         }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
         if (RfuGetStatus() == RFU_STATUS_OK && JOY_NEW(B_BUTTON))
             data->state = LG_STATE_ASK_LEAVE_GROUP;
@@ -1355,7 +1355,7 @@ static void Task_TryJoinLinkGroup(u8 taskId)
             data->state = LG_STATE_ASK_LEAVE_GROUP_HANDLE_INPUT;
         break;
     case LG_STATE_ASK_LEAVE_GROUP_HANDLE_INPUT:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         RfuStatus = RfuGetStatus();
         RfuStatusIsGroup = (RfuStatus == RFU_STATUS_JOIN_GROUP_OK || RfuStatus == RFU_STATUS_WAIT_ACK_JOIN_GROUP || RfuStatus == RFU_STATUS_ACK_JOIN_GROUP);
         handleYN = gReceivedRemoteLinkPlayers | svc_50_wrapper();
@@ -1365,17 +1365,17 @@ static void Task_TryJoinLinkGroup(u8 taskId)
 #endif
         {
         case 0: // YES
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             if (RfuStatusIsGroup)
 #endif
             {
                 SendLeaveGroupNotice();
                 data->state = LG_STATE_WAIT_LEAVE_GROUP;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                 data->delayBeforePrint = 0;
 #endif
             }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             else
             {
                 data->state = LG_STATE_CANCEL_CHOOSE_LEADER;
@@ -1385,7 +1385,7 @@ static void Task_TryJoinLinkGroup(u8 taskId)
             break;
         case 1: // NO
         case MENU_B_PRESSED:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             if (RfuStatusIsGroup)
             {
                 data->state = LG_STATE_MAIN;
@@ -1404,7 +1404,7 @@ static void Task_TryJoinLinkGroup(u8 taskId)
             break;
         case -3:
             data->state = LG_STATE_MAIN;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             if (RfuStatus == RFU_STATUS_WAIT_ACK_JOIN_GROUP)
                 RfuSetStatus(RFU_STATUS_ACK_JOIN_GROUP, 0);
 #endif
@@ -1413,7 +1413,7 @@ static void Task_TryJoinLinkGroup(u8 taskId)
         }
         break;
     case LG_STATE_WAIT_LEAVE_GROUP:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         switch (GetJoinGroupStatus())
         {
         case RFU_STATUS_LEAVE_GROUP:
@@ -1482,7 +1482,7 @@ static void Task_TryJoinLinkGroup(u8 taskId)
         }
         break;
     case LG_STATE_SHUTDOWN:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         DestroyTask_RfuReconnectWithParent();
 #endif
         DestroyTask(taskId);
@@ -1887,7 +1887,7 @@ static void Task_StartActivity(u8 taskId)
         break;
     }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     svc_SetActivity(sPlayerCurrActivity);
 #endif
 
@@ -1992,7 +1992,7 @@ static void Task_RunScriptAndFadeToActivity(u8 taskId)
         }
         break;
     case 2:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         if (IsLinkTaskFinished() && !gPaletteFade.active)
 #else
         if (!gPaletteFade.active)
@@ -2599,7 +2599,7 @@ void RunUnionRoom(void)
     ListMenuLoadStdPalAt(BG_PLTT_ID(13), 1);
 }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 u16 ReadU16(const u8 *ptr)
 #else
 static u16 ReadAsU16(const u8 *ptr)
@@ -2623,7 +2623,7 @@ static void ScheduleFieldMessageAndExit(const u8 *src)
     struct WirelessLink_URoom * uroom = sWirelessLinkMain.uRoom;
 
     uroom->state = UR_STATE_PRINT_AND_EXIT;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     uroom->textState = 0;
 #endif
     if (src != gStringVar4)
@@ -2823,7 +2823,7 @@ static void Task_RunUnionRoom(u8 taskId)
         break;
     case UR_STATE_TRY_COMMUNICATING:
         UR_RunTextPrinters();
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         LinkRfu_ForceChangeSpParent();
 #endif
         switch (RfuGetStatus())
@@ -2831,7 +2831,7 @@ static void Task_RunUnionRoom(u8 taskId)
         case RFU_STATUS_NEW_CHILD_DETECTED:
             HandleCancelActivity(TRUE);
             uroom->state = UR_STATE_MAIN;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             return;
 #else
             break;
@@ -2843,13 +2843,13 @@ static void Task_RunUnionRoom(u8 taskId)
             else
             {
                 ScheduleFieldMessageWithFollowupState(UR_STATE_CANCEL_ACTIVITY_LINK_ERROR, gText_UR_TrainerAppearsBusy);
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                 gReceivedRemoteLinkPlayers = FALSE;
 #endif
             }
 
             sPlayerCurrActivity = IN_UNION_ROOM;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             return;
 #else
             break;
@@ -2864,7 +2864,7 @@ static void Task_RunUnionRoom(u8 taskId)
         }
         break;
     case UR_STATE_COMMUNICATING_WAIT_FOR_DATA:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         if (!gReceivedRemoteLinkPlayers || RfuHasErrored())
         {
             DestroyTask(FindTaskIdByFunc(Task_ExchangeCards));
@@ -2962,7 +2962,7 @@ static void Task_RunUnionRoom(u8 taskId)
     case UR_STATE_WAIT_FOR_RESPONSE_TO_REQUEST:
         if (!gReceivedRemoteLinkPlayers)
         {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
             StringCopy(gStringVar4, gText_UR_TrainerBattleBusy);
 #endif
@@ -2997,7 +2997,7 @@ static void Task_RunUnionRoom(u8 taskId)
         ScheduleFieldMessageWithFollowupState(UR_STATE_HANDLE_DO_SOMETHING_PROMPT_INPUT, gTexts_UR_HiDoSomething[id][playerGender]);
         break;
     case UR_STATE_PRINT_CARD_INFO:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         svc_SetActivity(IN_UNION_ROOM | ACTIVITY_CARD);
 #endif
         if (PrintOnTextbox(&uroom->textState, gStringVar4))
@@ -3028,7 +3028,7 @@ static void Task_RunUnionRoom(u8 taskId)
         switch (UnionRoomHandleYesNo(&uroom->textState, FALSE))
         {
         case 0: // YES
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             // If not allowed by parental controls, act as if user chose No.
             if (!svc_CommsAllowedByParentalControls())
             {
@@ -3091,11 +3091,11 @@ static void Task_RunUnionRoom(u8 taskId)
             else
             {
                 ScheduleFieldMessageWithFollowupState(UR_STATE_CANCEL_ACTIVITY_LINK_ERROR, gTexts_UR_ChatDeclined[playerGender]);
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                 gReceivedRemoteLinkPlayers = FALSE;
 #endif
             }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             break;
 #endif
         }
@@ -3152,7 +3152,7 @@ static void Task_RunUnionRoom(u8 taskId)
         switch (UnionRoomHandleYesNo(&uroom->textState, FALSE))
         {
         case 0: // ACCEPT
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             // If this is union room chat:
             // Tell the emulator to check if Switch parental controls allow free communication.
             // If it is not allowed, then act as if the user selected to deny the request.
@@ -3517,7 +3517,7 @@ void InitUnionRoom(void)
     struct WirelessLink_URoom * data;
 
     sUnionRoomPlayerName[0] = EOS;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     // The rest of this function is stubbed out, as if QL_IS_PLAYBACK_STATE is always true.
 #else
     if (QL_IS_PLAYBACK_STATE)
@@ -3675,7 +3675,7 @@ static u8 HandlePlayerListUpdate(void)
             {
                 // Person may have disconnected. Give them 10 seconds. (15 seconds in rev 10)
                 data->playerList->players[j].timeoutCounter++;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                 if (data->playerList->players[j].timeoutCounter >= 900)
 #else
                 if (data->playerList->players[j].timeoutCounter >= 600)
@@ -3689,7 +3689,7 @@ static u8 HandlePlayerListUpdate(void)
             {
                 // Person dropped. Wait 15 seconds (20 seconds in rev 10), then remove them.
                 data->playerList->players[j].timeoutCounter++;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
                 if (data->playerList->players[j].timeoutCounter >= 1200)
 #else
                 if (data->playerList->players[j].timeoutCounter >= 900)
@@ -3937,7 +3937,7 @@ static s32 ListMenuHandler_AllItemsAvailable(u8 *state, u8 *windowId, u8 *listMe
             ClearStdWindowAndFrame(*windowId, TRUE);
             RemoveWindow(*windowId);
             *state = 0;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             // If this is the union room chat, and Switch parental controls disallow free communication,
             // always act as if Cancel was pressed. 
             if ((input & 0xFF) == (ACTIVITY_CHAT | IN_UNION_ROOM) && !svc_CommsAllowedByParentalControls())

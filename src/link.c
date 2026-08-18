@@ -68,7 +68,7 @@ COMMON_DATA u32 gLinkDebugSeed = 0;
 COMMON_DATA struct LinkPlayerBlock gLocalLinkPlayerBlock = {0};
 COMMON_DATA bool8 gLinkErrorOccurred = 0;
 COMMON_DATA u32 gLinkDebugFlags = 0;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
 COMMON_DATA u32 gLinkFiller1 = 0;
 #endif
@@ -89,7 +89,7 @@ COMMON_DATA u8 gSavedLinkPlayerCount = 0;
 COMMON_DATA u16 gSendCmd[CMD_LENGTH] = {0};
 COMMON_DATA u8 gSavedMultiplayerId = 0;
 COMMON_DATA bool8 gReceivedRemoteLinkPlayers = 0;
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 // all references to this are gone anyway
 #else
 COMMON_DATA struct LinkTestBGInfo gLinkTestBGInfo = {0};
@@ -99,7 +99,7 @@ COMMON_DATA u8 gShouldAdvanceLinkState = 0;
 COMMON_DATA u16 gLinkTestBlockChecksums[MAX_LINK_PLAYERS] = {0};
 COMMON_DATA u8 gBlockRequestType = 0;
 COMMON_DATA u32 gLinkFiller3 = 0; // file
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
 COMMON_DATA u32 gLinkFiller4 = 0; // boundary
 COMMON_DATA u32 gLinkFiller5 = 0; // here?
@@ -168,7 +168,7 @@ static void DoSend(void);
 static void StopTimer(void);
 static void SendRecvDone(void);
 
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 #else
 static void LinkTest_PrintHex(u32 pos, u8 a0, u8 a1, u8 a2);
 #endif
@@ -176,7 +176,7 @@ static void LinkTest_PrintHex(u32 pos, u8 a0, u8 a1, u8 a2);
 static const u16 sWirelessLinkDisplayPal[] = INCBIN_U16("graphics/link/wireless_display.gbapal");
 static const u16 sWirelessLinkDisplayGfx[] = INCBIN_U16("graphics/link/wireless_display.4bpp.lz");
 static const u16 sWirelessLinkDisplayTilemap[] = INCBIN_U16("graphics/link/wireless_display.bin.lz");
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 #else
 static const u16 sLinkTestFontPal[] = INCBIN_U16("graphics/link/test_font.gbapal");
 static const u16 sLinkTestFontGfx[] = INCBIN_U16("graphics/link/test_font.4bpp");
@@ -191,7 +191,7 @@ static const struct BlockRequest sBlockRequests[] = {
 };
 static const char sASCIIGameFreakInc[] = "GameFreak inc.";
 
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 #else
 static const char sASCIITestPrint[] = "TEST PRINT\nP0\nP1\nP2\nP3";
 #endif
@@ -265,7 +265,7 @@ void Task_DestroySelf(u8 taskId)
     DestroyTask(taskId);
 }
 
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 // Gone in this rev.
 #else
 void InitLinkTestBG(u8 paletteNum, u8 bgNum, u8 screenBaseBlock, u8 charBaseBlock, u16 baseChar)
@@ -319,7 +319,7 @@ static void LinkTestScreen(void)
     for (i = 0; i < TRAINER_ID_LENGTH; i++)
         gSaveBlock2Ptr->playerTrainerId[i] = Random() % 256;
 
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 #else
     InitLinkTestBG(0, 2, 4, 0, 0);
 #endif
@@ -432,7 +432,7 @@ static void TestBlockTransfer(u8 unused0, u8 unused1, u8 unused2)
 
     if (sLinkTestLastBlockSendPos != sBlockSend.pos)
     {
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 #else
         LinkTest_PrintHex(sBlockSend.pos, 2, 3, 2);
 #endif
@@ -442,7 +442,7 @@ static void TestBlockTransfer(u8 unused0, u8 unused1, u8 unused2)
     {
         if (sLinkTestLastBlockRecvPos[i] != sBlockRecv[i].pos)
         {
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 #else
             LinkTest_PrintHex(sBlockRecv[i].pos, 2, i + 4, 2);
 #endif
@@ -488,7 +488,7 @@ static void LinkTestProcessKeyInput(void)
     if (JOY_NEW(SELECT_BUTTON))
         SetCloseLinkCallback();
 
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 #else
     if (sLinkTestDebugValuesEnabled)
         SetLinkDebugValues(gMain.vblankCounter2, gLinkCallback ? gLinkVSyncDisabled : gLinkVSyncDisabled | 0x10);
@@ -1066,7 +1066,7 @@ static u16 LinkTestCalcBlockChecksum(const u16 *src, u16 size)
     return checksum;
 }
 
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 #else
 static void LinkTest_PrintNumChar(char val, u8 x, u8 y)
 {
@@ -1135,7 +1135,7 @@ static void LinkCB_RequestPlayerDataExchange(void)
 
 static void Task_PrintTestData(u8 taskId)
 {
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
     // This function performs no operation in this revision.
 #else
     char testTitle[32];
@@ -1163,7 +1163,7 @@ static void Task_PrintTestData(u8 taskId)
 #endif
 }
 
-#if REVISION >= 0xA
+#if HAS_REV10_GBA_FIXES
 #else
 void SetLinkDebugValues(u32 seed, u32 flags)
 {
@@ -1425,7 +1425,7 @@ void CB2_LinkError(void)
 {
     u8 *tilemapBuffer;
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     ClearFieldCallback();
 #endif
     SetGpuReg(REG_OFFSET_DISPCNT, 0);
@@ -1441,7 +1441,7 @@ void CB2_LinkError(void)
     ScanlineEffect_Stop();
     if (gWirelessCommType)
     {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 #else
         if (!sLinkErrorBuffer.disconnected)
             gWirelessCommType = 3;
@@ -1514,11 +1514,11 @@ static void CB2_PrintErrorMessage(void)
     case 0:
         // Below is only true for the RFU, so the other error
         // type is inferred to be from a wired connection
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         svc_IncrementLinkError();
 #endif
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         if (sLinkErrorBuffer.disconnected || gWirelessCommType != 0)
 #else
         if (sLinkErrorBuffer.disconnected)
@@ -1537,7 +1537,7 @@ static void CB2_PrintErrorMessage(void)
         PlaySE(SE_BOO);
         break;
     case 130:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         if (gWirelessCommType == 2 || gWirelessCommType == 3)
 #else
         if (gWirelessCommType == 2)
@@ -1560,7 +1560,7 @@ static void CB2_PrintErrorMessage(void)
                 ReloadSave();
             }
         }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         else if (gWirelessCommType == 2 || gWirelessCommType == 3)
 #else
         else if (gWirelessCommType == 2)
@@ -1649,7 +1649,7 @@ bool8 HandleLinkConnection(void)
     }
     else
     {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         bool32 reloadOrReset = FALSE;
         if (svc_51())
         {
@@ -1667,7 +1667,7 @@ bool8 HandleLinkConnection(void)
 #endif
         main1Failed = RfuMain1(); // Always returns FALSE
         main2Failed = RfuMain2();
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         if (reloadOrReset)
         {
             // If active task is mystery gift then soft reset, otherwise reload the save.

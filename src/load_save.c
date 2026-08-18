@@ -126,7 +126,7 @@ void MoveSaveBlocks_ResetHeap(void)
     encryptionKey = (Random() << 0x10) + (Random());
     ApplyNewEncryptionKeyToAllEncryptedData(encryptionKey);
     gSaveBlock2Ptr->encryptionKey = encryptionKey;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     svc_SetSaveBlock2(gSaveBlock2Ptr);
 #endif
 }

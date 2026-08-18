@@ -177,7 +177,7 @@ u8 rfu_LMAN_establishConnection(u8 parent_child, u16 connect_period, u16 name_ac
     }
     lman.parent_child = parent_child;
     lman.connect_period = connect_period;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     lman.connect_period_initial = 0;
 #endif
     lman.nameAcceptTimer.count_max = name_accept_period;
@@ -226,7 +226,7 @@ u8 rfu_LMAN_CHILD_connectParent(u16 parentId, u16 connect_period)
     }
     lman.work = parentId;
     lman.connect_period = connect_period;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     lman.connect_period_initial = 0;
 #endif
     if (lman.pcswitch_flag != 0)
@@ -567,7 +567,7 @@ static void rfu_LMAN_settingPCSWITCH(u32 rand)
         lman.parent_child = MODE_PARENT;
         lman.state = LMAN_STATE_START_SEARCH_CHILD;
         lman.connect_period = lman.pcswitch_period_bak;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         lman.connect_period_initial = 0;
 #endif
         if (lman.connect_period)
@@ -583,7 +583,7 @@ static void rfu_LMAN_settingPCSWITCH(u32 rand)
     {
         lman.parent_child = MODE_PARENT;
         lman.state = LMAN_STATE_START_SEARCH_CHILD;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         lman.connect_period = rand % 285;
         lman.pcswitch_period_bak = 285 - lman.connect_period;
         lman.connect_period_initial = 0;
@@ -604,7 +604,7 @@ static void rfu_LMAN_settingPCSWITCH(u32 rand)
     {
         lman.parent_child = MODE_CHILD;
         lman.connect_period = PCSWITCH_SP_PERIOD;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
         lman.connect_period_initial = 0;
 #endif
         lman.pcswitch_flag = PCSWITCH_2ND_SP;
@@ -651,7 +651,7 @@ static void rfu_LMAN_REQ_callback(u16 reqCommandId, u16 reqResult)
             }
             break;
         case ID_SC_POLL_REQ:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             if (lman.connect_period)
             {
                 if (svc_49() != 0 && lman.connect_period_initial < 300)
@@ -714,7 +714,7 @@ static void rfu_LMAN_REQ_callback(u16 reqCommandId, u16 reqResult)
                     lman.fastSearchParent_flag = FSP_ON;
                 }
             }
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             if (lman.connect_period)
             {
                 if (svc_4a() != 0 && lman.connect_period_initial < 300)
@@ -1353,11 +1353,11 @@ static void rfu_LMAN_setLMANCallback(void (*func)(u8, u8))
 
 u8 rfu_LMAN_setLinkRecovery(u8 enable_flag, u16 recovery_period)
 {
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
     u16 imeNew = 0;
 #endif
     u16 imeBak;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 
     imeBak = REG_IME;
     REG_IME = imeNew;
@@ -1433,7 +1433,7 @@ void rfu_LMAN_requestChangeAgbClockMaster(void)
     }
 }
 
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 void rfu_LMAN_forceChangeSP(bool8 child)
 #else
 void rfu_LMAN_forceChangeSP(void)
@@ -1457,20 +1457,20 @@ void rfu_LMAN_forceChangeSP(void)
             break;
         case LMAN_STATE_START_SEARCH_PARENT:
         case LMAN_STATE_POLL_SEARCH_PARENT:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             if (!child) break;
 #endif
             lman.connect_period = PCSWITCH_SP_PERIOD;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             lman.connect_period_initial = 0;
 #endif
             break;
         case LMAN_STATE_END_SEARCH_PARENT:
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             if (!child) break;
 #endif
             lman.connect_period = PCSWITCH_SP_PERIOD;
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
             lman.connect_period_initial = 0;
 #endif
             lman.state = LMAN_STATE_POLL_SEARCH_PARENT;

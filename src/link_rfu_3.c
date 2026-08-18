@@ -35,7 +35,7 @@ static const u16 sWirelessLinkIconPalette[] = INCBIN_U16("graphics/link/wireless
 static const u32 sWirelessLinkIconPic[] = INCBIN_U32("graphics/link/wireless_icon.4bpp.lz");
 
 // Most of the below two tables won't make sense with ASCII encoding.
-#if REVISION >= 0xA
+#if IS_SWITCH_ROM
 // The tables have been changed to overload some control characters onto ASCII characters.
 static const u8 sWireless_ASCIItoRSETable[] = {
     EOS,

@@ -10,7 +10,7 @@ static void Task_FieldPoisonEffect(u8 taskId)
     switch (data[0])
     {
     case 0:
-#if REVISION >=  0xA
+#if IS_SWITCH_ROM
         data[1] += 2;
 #else
         data[1] += 1;
